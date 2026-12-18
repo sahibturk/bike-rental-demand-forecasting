@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobility | Operations review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#122f35;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 3vw}header{color:#176458;font:bold 12px monospace;letter-spacing:2px}h1{font:normal clamp(30px,5vw,54px) Georgia;margin:22px 0}button,select,input{font:inherit;padding:9px;border:1px solid #bccbc6;border-radius:6px;background:white;color:inherit}button{cursor:pointer;margin:4px 3px 4px 0}button[aria-pressed=true],#save{background:#103c40;color:white}section{padding:20px;background:white;border-radius:12px;margin-top:16px;overflow:auto}.bar{background:#b6c4d2;height:10px;margin:3px 0}.bar+div{background:#128572}article{display:grid;grid-template-columns:60px 1fr 112px;gap:12px;margin:14px 0;align-items:center}table{border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #dae5e1}small{color:#526267}b{color:#006757}h2{font-size:18px;margin:0 0 8px}p{max-width:760px}
+</style><main><header>FIELD NOTES / MOBILITY OPERATIONS</header><h1>Bike Rental Demand Forecasting</h1>
+<nav></nav><section id="chart"></section><section><h2 id="heading"></h2><small>Historical sample · Export decisions before closing this tab.</small><br><button id="save">Export review CSV ↓</button><table></table></section></main>
+<script>
+const data={"demand": {"project": "demand", "train": 9519, "holdout": 1367, "baseline": 73.958, "model": 67.181, "selected": "model", "audit": [{"start_hour": 0, "observations": 341, "actual_mean": 31.56, "estimate_mean": 37.42, "mae": 11.64, "underprediction": -5.86, "baseline_mae": 12.11, "model_mae": 11.64}, {"start_hour": 6, "observations": 342, "actual_mean": 280.11, "estimate_mean": 320.05, "mae": 62.8, "underprediction": -39.94, "baseline_mae": 95.32, "model_mae": 62.8}, {"start_hour": 12, "observations": 342, "actual_mean": 394.16, "estimate_mean": 446.85, "mae": 93.41, "underprediction": -52.69, "baseline_mae": 119.06, "model_mae": 93.41}, {"start_hour": 18, "observations": 342, "actual_mean": 266.31, "estimate_mean": 359.38, "mae": 100.72, "underprediction": -93.07, "baseline_mae": 69.16, "model_mae": 100.72}], "review": [{"time": "2012-10-03 17:00:00", "hour": 17, "actual": 917, "baseline": 516.5, "model": 790.88, "gap": 126.12, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-10-10 17:00:00", "hour": 17, "actual": 948, "baseline": 516.5, "model": 790.88, "gap": 157.12, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-10-17 17:00:00", "hour": 17, "actual": 888, "baseline": 516.5, "model": 790.88, "gap": 97.12, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-11-07 17:00:00", "hour": 17, "actual": 517, "baseline": 516.5, "model": 790.88, "gap": -273.88, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-11-14 17:00:00", "hour": 17, "actual": 583, "baseline": 516.5, "model": 790.88, "gap": -207.88, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-12-05 17:00:00", "hour": 17, "actual": 605, "baseline": 516.5, "model": 790.88, "gap": -185.88, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-12-12 17:00:00", "hour": 17, "actual": 561, "baseline": 516.5, "model": 790.88, "gap": -229.88, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-12-19 17:00:00", "hour": 17, "actual": 562, "baseline": 516.5, "model": 790.88, "gap": -228.88, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-10-04 17:00:00", "hour": 17, "actual": 901, "baseline": 516.5, "model": 784.16, "gap": 116.84, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-10-11 17:00:00", "hour": 17, "actual": 827, "baseline": 516.5, "model": 784.16, "gap": 42.84, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-10-18 17:00:00", "hour": 17, "actual": 890, "baseline": 516.5, "model": 784.16, "gap": 105.84, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}, {"time": "2012-11-01 17:00:00", "hour": 17, "actual": 689, "baseline": 516.5, "model": 784.16, "gap": -95.16, "workingday": 1, "decision": "pending", "reviewer": "", "reason": ""}]}};
+const labels={demand:['Rental demand','rentals','The evening baseline wins. Check local conditions before adding capacity.']};
+let key;
+const el=s=>document.querySelector(s);
+for(const k of Object.keys(data)){
+ const btn=document.createElement('button');btn.textContent=labels[k][0];btn.onclick=()=>show(k);el('nav').append(btn);
+}
+function show(k){
+ key=k;const d=data[k], [title,unit,note]=labels[k];
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===title));
+ const max=Math.max(...d.audit.flatMap(a=>[a.baseline_mae,a.model_mae]));
+ el('#chart').innerHTML='<h2>'+title+' · '+d.holdout+' holdout records</h2><b>'+((1-d.model/d.baseline)*100).toFixed(1)+'% lower mean absolute error</b> · '+d.baseline+' → '+d.model+' '+unit+'<p>'+note+'</p><small>Six-hour shifts · Baseline (grey) / Forest (green) · Lower is better</small>'+d.audit.map(a=>'<article><span>'+String(a.start_hour).padStart(2,'0')+':00</span><div>'+[a.baseline_mae,a.model_mae].map(v=>'<div class="bar" style="width:'+v/max*100+'%"></div>').join('')+'</div><span>'+a.baseline_mae+' / '+a.model_mae+'</span></article>').join('');
+ el('#heading').textContent={demand:'Highest forecasts'}[k];
+ const t=el('table');t.replaceChildren();const cols=['time','actual','model','gap','decision','reviewer','reason',...Object.keys(d.review[0]).filter(c=>['pickup_zone','dropoff_zone','distance'].includes(c))];
+ const head=t.insertRow();for(const c of cols){const h=document.createElement('th');h.textContent=c.replace('_',' ');head.append(h)}
+ for(const r of d.review){const tr=t.insertRow();for(const c of cols){const td=tr.insertCell();
+ if(['decision','reviewer','reason'].includes(c)){
+ const box=document.createElement(c==='decision'?'select':'input');box.setAttribute('aria-label',c+' '+r.time);
+ if(c==='decision')for(const v of ['pending','investigate','cleared'])box.add(new Option(v,v));
+ box.value=r[c];box.oninput=()=>r[c]=box.value;td.append(box);
+ }else td.textContent=r[c]}}
+}
+el('#save').onclick=()=>{
+ const rows=data[key].review;const cols=Object.keys(rows[0]);
+ const quote=v=>'"'+String(v).replace(/^([=+@-])/,(s)=>typeof v==='string'?"'"+s:s).replaceAll('"','""')+'"';
+ const csv=[cols,...rows.map(r=>cols.map(c=>r[c]))].map(row=>row.map(quote).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=key+'-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};show('demand');
+</script></html>
